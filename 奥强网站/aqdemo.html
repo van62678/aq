@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Equipment Reference Book(aoqing)</title>
+    <style>
+        :root {
+            --primary-color: #333;
+            --accent-color: #ff4757;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-main: #2f3542;
+            --text-sub: #747d8c;
+            --header-height: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: var(--header-height);
+        }
+
+        /* --- 顶部导航栏 --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3%;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            gap: 15px;
+        }
+
+        header h1 {
+            font-weight: 300;
+            letter-spacing: 1px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* 搜索栏样式 */
+        .search-container {
+            flex-grow: 1;
+            max-width: 500px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            padding-left: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .search-container:focus-within {
+            border-color: var(--primary-color);
+        }
+
+        .search-icon {
+            font-size: 1.1rem;
+            color: #999;
+            margin-right: 5px;
+            line-height: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 5px;
+            border: none;
+            border-radius: 0 25px 25px 0;
+            font-size: 1rem;
+            outline: none;
+            background: transparent;
+        }
+
+        /* 右侧按钮组 */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .admin-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+            padding: 10px;
+        }
+        .admin-btn:hover { opacity: 1; }
+
+        /* 语言切换按钮 */
+        .lang-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: var(--text-main);
+        }
+        .lang-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* --- 主内容区域 --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .search-result-info {
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        .search-result-info span {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #eee;
+        }
+        .product-card:hover { transform: translateY(-8px); }
+
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-desc {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            margin-bottom: 15px;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-price-section {
+            border-top: 1px solid #f0f0f0;
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 1;
+        }
+
+        .product-price {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* --- 分页器 --- */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+        .page-btn, .nav-btn {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            min-width: 44px;
+            text-align: center;
+        }
+        .page-btn:hover, .nav-btn:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .page-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* --- 模态框通用 --- */
+        .modal, .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .panel h2 { margin-bottom: 20px; font-weight: 500; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #666; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-danger { background: var(--accent-color); color: white; }
+        .btn-secondary { background: #eee; color: #333; }
+
+        /* --- 管理后台 --- */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .admin-list { display: flex; flex-direction: column; gap: 15px; }
+        .admin-item {
+            display: flex; align-items: center; gap: 15px;
+            border: 1px solid #eee; padding: 10px; border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        .admin-item-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; background: #eee; }
+        .admin-item-info { flex-grow: 1; min-width: 150px; }
+        .admin-item-title { font-weight: 600; margin-bottom: 4px; }
+        .admin-item-price { color: var(--accent-color); font-size: 0.9rem; }
+        .admin-item-actions { display: flex; gap: 10px; flex-shrink: 0; }
+
+        /* 详情页 */
+        #detailModal { z-index: 1000; padding-top: 50px; }
+        .modal-content {
+            background: white; margin: 0 auto; width: 95%; max-width: 1000px; border-radius: 16px; overflow: hidden; position: relative;
+        }
+        .close-btn {
+            position: absolute; top: 10px; right: 15px; color: #aaa; font-size: 40px; font-weight: bold; cursor: pointer; z-index: 10;
+        }
+        .detail-container { display: flex; flex-direction: column; }
+        .detail-image img { width: 100%; max-height: 60vh; object-fit: contain; background: #000; }
+        .detail-text { padding: 30px; }
+        .detail-price-box {
+            background: #f9f9f9; padding: 20px; border-radius: 12px; border-left: 4px solid var(--accent-color); margin-top: 20px;
+        }
+        .detail-price { font-size: 2rem; color: var(--accent-color); font-weight: bold; }
+
+        /* --- 响应式 --- */
+        @media (min-width: 768px) {
+            .product-grid { grid-template-columns: repeat(2, 1fr); }
+            .detail-container { flex-direction: row; }
+        }
+        @media (min-width: 1024px) {
+            .product-grid { grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        }
+        @media (max-width: 576px) {
+            header h1 { font-size: 0.9rem; }
+            .search-container { max-width: unset; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="siteTitle">Sports Equipment Reference Book</h1>
+    
+    <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索装备名称...">
+    </div>
+
+    <div class="header-actions">
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">E/C</button>
+        <button class="admin-btn" onclick="openAdminLogin()">⚙️</button>
+    </div>
+</header>
+
+<div class="container">
+    <div id="searchInfo" class="search-result-info" style="display:none;"></div>
+    <div id="grid-container" class="product-grid"></div>
+    <div id="pagination" class="pagination"></div>
+</div>
+
+<!-- 详情页 -->
+<div id="detailModal" class="modal">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <div class="modal-content">
+        <div class="detail-container">
+            <div class="detail-image"><img id="modal-img" src="" alt=""></div>
+            <div class="detail-text">
+                <h2 id="modal-title" class="detail-title"></h2>
+                <p id="modal-desc" class="detail-desc"></p>
+                <div class="detail-price-box">
+                    <div class="detail-price-label" id="priceLabel">售价</div>
+                    <div id="modal-price" class="detail-price"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 登录弹窗 -->
+<div id="loginOverlay" class="overlay">
+    <div class="panel" style="max-width: 400px;">
+        <h2 id="loginTitle">商家后台</h2>
+        <div class="form-group">
+            <label id="pwdLabel">请输入密码</label>
+            <input type="password" id="pwdInput" placeholder="在此输入密码">
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-secondary" style="flex:1" onclick="closeLogin()" id="cancelBtn">取消</button>
+            <button class="btn btn-primary" style="flex:1" onclick="checkPassword()" id="confirmBtn">确认</button>
+        </div>
+    </div>
+</div>
+
+<!-- 管理后台 -->
+<div id="adminOverlay" class="overlay">
+    <div class="panel">
+        <div class="admin-header">
+            <h2 id="adminTitle">装备管理工作台</h2>
+            <button class="btn btn-primary" onclick="openAddForm()" id="createBtn">+ 创建新装备</button>
+        </div>
+        <div id="adminList" class="admin-list"></div>
+        <div style="margin-top: 30px; text-align: right;">
+            <button class="btn btn-secondary" onclick="closeAdmin()" id="finishBtn">完成并关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑/新增表单弹窗 -->
+<div id="editOverlay" class="overlay">
+    <div class="panel" style="max-width: 550px;">
+        <h2 id="formTitle">编辑装备</h2>
+        <input type="hidden" id="editId">
+        
+        <!-- 中文名称 -->
+        <div class="form-group">
+            <label id="labelTitleZh">装备名称（中文）</label>
+            <input type="text" id="editTitleZh">
+        </div>
+        <!-- 英文名称 -->
+        <div class="form-group">
+            <label id="labelTitleEn">装备名称（英文）</label>
+            <input type="text" id="editTitleEn">
+        </div>
+        <!-- 中文描述 -->
+        <div class="form-group">
+            <label id="labelDescZh">装备描述（中文）</label>
+            <textarea id="editDescZh" rows="2"></textarea>
+        </div>
+        <!-- 英文描述 -->
+        <div class="form-group">
+            <label id="labelDescEn">装备描述（英文）</label>
+            <textarea id="editDescEn" rows="2"></textarea>
+        </div>
+        <!-- 价格 -->
+        <div class="form-group">
+            <label id="labelPrice">价格 (¥)</label>
+            <input type="number" id="editPrice">
+        </div>
+        <!-- 图片链接 -->
+        <div class="form-group">
+            <label id="labelImg">图片链接 (URL)</label>
+            <input type="text" id="editImg">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" style="flex:1" onclick="closeEditForm()" id="editCancelBtn">取消</button>
+            <button class="btn btn-primary" style="flex:1" onclick="saveProduct()" id="saveBtn">保存修改</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 静态文本语言包 ---
+    const i18n = {
+        zh: {
+            siteTitle: "Sports Equipment Reference Book",
+            searchPlaceholder: "搜索装备名称...",
+            priceLabel: "售价",
+            loginTitle: "商家后台",
+            pwdLabel: "请输入密码",
+            cancelBtn: "取消",
+            confirmBtn: "确认",
+            adminTitle: "装备管理工作台",
+            createBtn: "+ 创建新装备",
+            finishBtn: "完成并关闭",
+            formTitleEdit: "编辑装备",
+            formTitleAdd: "创建新装备",
+            labelTitleZh: "装备名称（中文）",
+            labelTitleEn: "装备名称（英文）",
+            labelDescZh: "装备描述（中文）",
+            labelDescEn: "装备描述（英文）",
+            labelPrice: "价格 (¥)",
+            labelImg: "图片链接 (URL)",
+            editCancelBtn: "取消",
+            saveBtn: "保存修改",
+            searchResult: '搜索结果：找到 <span>{count}</span> 件包含 "{query}" 的装备',
+            noResult: "没有找到相关装备。",
+            deleteConfirm: "确定要删除这件装备吗？",
+            pwdError: "密码错误"
+        },
+        en: {
+            siteTitle: "Sports Equipment Reference Book",
+            searchPlaceholder: "Search equipment...",
+            priceLabel: "Price",
+            loginTitle: "Admin Login",
+            pwdLabel: "Enter Password",
+            cancelBtn: "Cancel",
+            confirmBtn: "Confirm",
+            adminTitle: "Equipment Management",
+            createBtn: "+ Add New",
+            finishBtn: "Done & Close",
+            formTitleEdit: "Edit Equipment",
+            formTitleAdd: "New Equipment",
+            labelTitleZh: "Name (Chinese)",
+            labelTitleEn: "Name (English)",
+            labelDescZh: "Description (Chinese)",
+            labelDescEn: "Description (English)",
+            labelPrice: "Price (¥)",
+            labelImg: "Image URL",
+            editCancelBtn: "Cancel",
+            saveBtn: "Save",
+            searchResult: 'Results: Found <span>{count}</span> items for "{query}"',
+            noResult: "No equipment found.",
+            deleteConfirm: "Delete this item?",
+            pwdError: "Wrong Password"
+        }
+    };
+
+    // --- 全局状态 ---
+    let currentLang = localStorage.getItem('prefer_lang') || 'zh'; // 读取用户语言偏好
+    const STORAGE_KEY = 'sports_equipment_data';
+    const correctPassword = "Van114514826@";
+    const itemsPerPage = 9;
+    let currentPage = 1;
+    let products = [];
+    let currentData = [];
+
+    // --- DOM 元素 ---
+    const gridContainer = document.getElementById('grid-container');
+    const searchInput = document.getElementById('searchInput');
+    const searchInfo = document.getElementById('searchInfo');
+
+    // --- 数据持久化与兼容处理 ---
+    // 加载数据，兼容旧版单语言数据
+    function loadData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try {
+                const rawData = JSON.parse(saved);
+                // 兼容旧版单语言数据，自动转换为双语结构
+                return rawData.map(item => {
+                    // 如果title是字符串，说明是旧数据
+                    if (typeof item.title === 'string') {
+                        return {
+                            ...item,
+                            title: {
+                                zh: item.title,
+                                en: item.title
+                            },
+                            desc: {
+                                zh: item.desc,
+                                en: item.desc
+                            }
+                        };
+                    }
+                    return item;
+                });
+            } catch (e) {
+                console.error('数据解析失败，使用初始数据', e);
+                return getInitialData();
+            }
+        } else {
+            return getInitialData();
+        }
+    }
+
+    // 初始双语数据
+    function getInitialData() {
+        const initialData = [];
+        for(let i=1; i<=12; i++) {
+            initialData.push({
+                id: i,
+                title: {
+                    zh: `专业运动装备 #${i}`,
+                    en: `Professional Sports Gear #${i}`
+                },
+                desc: {
+                    zh: `这是第 ${i} 款专业运动装备，采用高品质材料制作，符合人体工学设计，适配专业训练与日常运动场景，带来舒适的使用体验。`,
+                    en: `This is professional sports equipment #${i}, made of high-quality materials, ergonomic design, suitable for professional training and daily sports, bringing a comfortable using experience.`
+                },
+                price: (Math.random() * 5000 + 100).toFixed(2),
+                image: `https://picsum.photos/seed/sport${i}/600/800`
+            });
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
+        return initialData;
+    }
+
+    // 保存数据到本地
+    function saveData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // --- 语言切换核心逻辑 ---
+    function toggleLang() {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('prefer_lang', currentLang); // 保存用户语言偏好
+        updateUILanguage();
+    }
+
+    // 更新全页面UI语言
+    function updateUILanguage() {
+        const t = i18n[currentLang];
+        
+        // 更新静态文本
+        document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+        document.getElementById('priceLabel').innerText = t.priceLabel;
+        document.getElementById('loginTitle').innerText = t.loginTitle;
+        document.getElementById('pwdLabel').innerText = t.pwdLabel;
+        document.getElementById('cancelBtn').innerText = t.cancelBtn;
+        document.getElementById('confirmBtn').innerText = t.confirmBtn;
+        document.getElementById('adminTitle').innerText = t.adminTitle;
+        document.getElementById('createBtn').innerText = t.createBtn;
+        document.getElementById('finishBtn').innerText = t.finishBtn;
+        document.getElementById('labelTitleZh').innerText = t.labelTitleZh;
+        document.getElementById('labelTitleEn').innerText = t.labelTitleEn;
+        document.getElementById('labelDescZh').innerText = t.labelDescZh;
+        document.getElementById('labelDescEn').innerText = t.labelDescEn;
+        document.getElementById('labelPrice').innerText = t.labelPrice;
+        document.getElementById('labelImg').innerText = t.labelImg;
+        document.getElementById('editCancelBtn').innerText = t.editCancelBtn;
+        document.getElementById('saveBtn').innerText = t.saveBtn;
+
+        // 重新渲染动态内容（装备列表、管理列表、搜索结果）
+        renderGrid();
+        if(document.getElementById('adminOverlay').style.display === 'flex') renderAdminList();
+        
+        // 更新搜索结果提示
+        const query = searchInput.value.trim();
+        if(query) {
+            searchInfo.innerHTML = t.searchResult.replace('{count}', currentData.length).replace('{query}', query);
+        }
+    }
+
+    // --- 核心渲染逻辑 ---
+    function renderGrid() {
+        gridContainer.innerHTML = '';
+        const start = (currentPage - 1) * itemsPerPage;
+        const pageItems = currentData.slice(start, start + itemsPerPage);
+        const t = i18n[currentLang];
+
+        if(pageItems.length === 0 && currentData.length === 0) {
+            gridContainer.innerHTML = `<p style="text-align:center; grid-column:1/-1; padding:50px; color:#999;">${t.noResult}</p>`;
+        } else {
+            pageItems.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => openModal(product);
+                card.innerHTML = `
+                    <img src="${product.image}" class="product-image" loading="lazy">
+                    <div class="product-info">
+                        <div class="product-desc">${product.desc[currentLang]}</div>
+                        <div class="product-price-section">
+                            <div class="product-title">${product.title[currentLang]}</div>
+                            <div class="product-price">¥${product.price}</div>
+                        </div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+        renderPagination();
+    }
+
+    // 渲染分页器
+    function renderPagination() {
+        const container = document.getElementById('pagination');
+        container.innerHTML = '';
+        const totalPages = Math.ceil(currentData.length / itemsPerPage);
+        
+        const addBtn = (text, title, disabled, cb) => {
+            const b = document.createElement('button');
+            b.className = 'nav-btn';
+            b.innerText = text;
+            b.title = title || '';
+            b.disabled = disabled;
+            b.onclick = cb;
+            container.appendChild(b);
+        };
+
+        addBtn('««', 'First (F)', currentPage===1, goToFirstPage);
+        addBtn('‹', 'Prev', currentPage===1, goToPrevPage);
+
+        // 页码渲染逻辑
+        for(let i=1; i<=totalPages; i++) {
+            if (totalPages<=10 || (i>=currentPage-2 && i<=currentPage+2) || i===1 || i===totalPages) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i===currentPage?'active':''}`;
+                btn.innerText = i;
+                btn.onclick = () => {currentPage=i; renderGrid(); window.scrollTo(0,0);};
+                container.appendChild(btn);
+            } else if (i===currentPage-3 || i===currentPage+3) {
+                const dots = document.createElement('span');
+                dots.innerText = '...';
+                dots.style.padding = '0 5px';
+                container.appendChild(dots);
+            }
+        }
+
+        addBtn('›', 'Next', currentPage===totalPages||totalPages===0, goToNextPage);
+        addBtn('»»', 'Last (L)', currentPage===totalPages||totalPages===0, goToLastPage);
+    }
+
+    // 翻页函数
+    function goToFirstPage() { if(currentPage!==1) {currentPage=1; renderGrid(); window.scrollTo(0,0);} }
+    function goToLastPage() { const t=Math.ceil(currentData.length/itemsPerPage); if(currentPage!==t && t>0) {currentPage=t; renderGrid(); window.scrollTo(0,0);} }
+    function goToPrevPage() { if(currentPage>1) {currentPage--; renderGrid(); window.scrollTo(0,0);} }
+    function goToNextPage() { const t=Math.ceil(currentData.length/itemsPerPage); if(currentPage<t) {currentPage++; renderGrid(); window.scrollTo(0,0);} }
+
+    // --- 搜索功能（适配当前语言）---
+    searchInput.addEventListener('input', function(e) {
+        const q = e.target.value.trim().toLowerCase();
+        const t = i18n[currentLang];
+        
+        if(q === '') {
+            currentData = [...products];
+            searchInfo.style.display = 'none';
+        } else {
+            // 根据当前语言搜索对应名称
+            currentData = products.filter(p => p.title[currentLang].toLowerCase().includes(q));
+            searchInfo.style.display = 'block';
+            searchInfo.innerHTML = t.searchResult.replace('{count}', currentData.length).replace('{query}', e.target.value);
+        }
+        currentPage = 1;
+        renderGrid();
+    });
+
+    // --- 键盘快捷键 ---
+    document.addEventListener('keydown', function(e) {
+        // 输入框内不触发快捷键
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+        const k = e.key.toUpperCase();
+        if(k==='F') goToFirstPage();
+        else if(k==='L') goToLastPage();
+        else if(k==='ARROWLEFT') goToPrevPage();
+        else if(k==='ARROWRIGHT') goToNextPage();
+    });
+
+    // --- 详情页逻辑 ---
+    function openModal(p) {
+        document.getElementById('modal-img').src = p.image;
+        document.getElementById('modal-title').innerText = p.title[currentLang];
+        document.getElementById('modal-desc').innerText = p.desc[currentLang];
+        document.getElementById('modal-price').innerText = `¥${p.price}`;
+        document.getElementById('detailModal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+        document.getElementById('detailModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    // --- 管理后台逻辑 ---
+    function openAdminLogin() {
+        document.getElementById('loginOverlay').style.display = 'flex';
+        document.getElementById('pwdInput').value='';
+        document.getElementById('pwdInput').focus();
+    }
+    function closeLogin() { document.getElementById('loginOverlay').style.display='none'; }
+    function checkPassword() {
+        const t = i18n[currentLang];
+        if(document.getElementById('pwdInput').value === correctPassword) {
+            closeLogin();
+            openAdminPanel();
+        } else {
+            alert(t.pwdError);
+        }
+    }
+    document.getElementById('pwdInput').addEventListener('keypress', e=>e.key==='Enter'&&checkPassword());
+
+    function openAdminPanel() {
+        document.getElementById('adminOverlay').style.display='flex';
+        renderAdminList();
+    }
+    function closeAdmin() {
+        document.getElementById('adminOverlay').style.display='none';
+        // 刷新前台数据
+        const q = searchInput.value;
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+    }
+
+    // 渲染管理列表
+    function renderAdminList() {
+        const list = document.getElementById('adminList');
+        list.innerHTML='';
+        products.forEach(p=>{
+            const item = document.createElement('div');
+            item.className='admin-item';
+            item.innerHTML = `
+                <img src="${p.image}" class="admin-item-thumb" onerror="this.src='https://via.placeholder.com/60'">
+                <div class="admin-item-info">
+                    <div class="admin-item-title">${p.title[currentLang]}</div>
+                    <div class="admin-item-price">¥${p.price}</div>
+                </div>
+                <div class="admin-item-actions">
+                    <button class="btn btn-secondary" onclick="editProduct(${p.id})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteProduct(${p.id})">Del</button>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    // 打开新增表单
+    function openAddForm() {
+        const t = i18n[currentLang];
+        document.getElementById('formTitle').innerText = t.formTitleAdd;
+        document.getElementById('editId').value='';
+        document.getElementById('editTitleZh').value='';
+        document.getElementById('editTitleEn').value='';
+        document.getElementById('editDescZh').value='';
+        document.getElementById('editDescEn').value='';
+        document.getElementById('editPrice').value='';
+        document.getElementById('editImg').value=`https://picsum.photos/seed/sport${Date.now()}/600/800`;
+        document.getElementById('editOverlay').style.display='flex';
+    }
+
+    // 打开编辑表单
+    function editProduct(id) {
+        const t = i18n[currentLang];
+        const p = products.find(x=>x.id===id);
+        if(!p) return;
+        document.getElementById('formTitle').innerText = t.formTitleEdit;
+        document.getElementById('editId').value = p.id;
+        document.getElementById('editTitleZh').value = p.title.zh;
+        document.getElementById('editTitleEn').value = p.title.en;
+        document.getElementById('editDescZh').value = p.desc.zh;
+        document.getElementById('editDescEn').value = p.desc.en;
+        document.getElementById('editPrice').value = p.price;
+        document.getElementById('editImg').value = p.image;
+        document.getElementById('editOverlay').style.display='flex';
+    }
+    function closeEditForm() { document.getElementById('editOverlay').style.display='none'; }
+
+    // 保存装备（新增/编辑）
+    function saveProduct() {
+        const id = document.getElementById('editId').value;
+        // 构建双语数据
+        const data = {
+            title: {
+                zh: document.getElementById('editTitleZh').value || "未命名装备",
+                en: document.getElementById('editTitleEn').value || "Untitled Equipment"
+            },
+            desc: {
+                zh: document.getElementById('editDescZh').value || "暂无描述",
+                en: document.getElementById('editDescEn').value || "No description"
+            },
+            price: document.getElementById('editPrice').value || "0",
+            image: document.getElementById('editImg').value || ""
+        };
+
+        if(id) {
+            // 编辑现有装备
+            const idx = products.findIndex(x=>x.id==id);
+            if(idx!==-1) products[idx] = { ...products[idx], ...data };
+        } else {
+            // 新增装备
+            products.unshift({ id: Date.now(), ...data });
+        }
+        
+        // 保存到本地存储
+        saveData(products);
+        // 同步当前数据
+        currentData = [...products]; 
+        
+        closeEditForm();
+        renderAdminList();
+        renderGrid();
+    }
+
+    // 删除装备
+    function deleteProduct(id) {
+        const t = i18n[currentLang];
+        if(confirm(t.deleteConfirm)) {
+            products = products.filter(x=>x.id!==id);
+            saveData(products);
+            currentData = [...products];
+            renderAdminList();
+            renderGrid();
+        }
+    }
+
+    // 点击遮罩层关闭弹窗
+    window.onclick = function(e) {
+        if(e.target==document.getElementById('detailModal')) closeModal();
+        if(e.target==document.getElementById('loginOverlay')) closeLogin();
+        if(e.target==document.getElementById('adminOverlay')) closeAdmin();
+        if(e.target==document.getElementById('editOverlay')) closeEditForm();
+    }
+
+    // --- 页面初始化 ---
+    products = loadData();
+    currentData = [...products];
+    updateUILanguage(); // 初始化语言
+    renderGrid();
+
+</script>
+
+</body>
+</html>
